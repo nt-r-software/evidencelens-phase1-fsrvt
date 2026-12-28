@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EvidenceLens 0.1</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/build/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>EvidenceLens <small>0.1</small></h1>
+    <p>Check what an incident answer is based on. All data is fictional.</p>
+    <nav><a href="/about.html">How it works and design decisions</a></nav>
+  </header>
+  <main>
+    <section>
+      <h2>Your AI</h2>
+      <p id="status" role="status" data-tone="wait">Looking for AI Wallet…</p>
+      <button id="connect" type="button" disabled>Connect AI Wallet</button>
+      <button id="disconnect" type="button" class="secondary" hidden>Disconnect</button>
+      <p class="note">This page never asks for an API key. Your account stays in the wallet.</p>
+    </section>
+
+    <section>
+      <h2>Investigate</h2>
+      <p class="examples">
+        Examples:
+        <button type="button" class="link" data-question="Why did checkout latency and errors spike?">Checkout spike</button>
+        <button type="button" class="link" data-question="Kubernetes certificate expiry">A question with no evidence</button>
+      </p>
+      <label for="question">Question</label>
+      <textarea id="question" rows="2" maxlength="500">Why did checkout latency and errors spike?</textarea>
+
+      <div class="path">
+        <h3>Demo mode (no AI)</h3>
+        <button id="demo" type="button">Run deterministic demo</button>
+        <label class="check"><input id="fake" type="checkbox"> Add a fake citation, to see the check flag it</label>
+      </div>
+      <div class="path">
+        <h3>Ask your model</h3>
+        <label class="check"><input id="consent" type="checkbox"> Send this question, the instructions, the tool definitions and the retrieved notes to my AI provider through AI Wallet. It uses my account's quota or credit.</label>
+        <button id="ask" type="button" disabled>Ask with my model</button>
+      </div>
+      <button id="stop" type="button" class="secondary" hidden>Stop</button>
+      <p id="error" role="alert"></p>
+    </section>
+
+    <section aria-live="polite">
+      <h2>Answer</h2>
+      <p id="mode" class="note">Nothing run yet.</p>
+      <ul id="trace" aria-label="MCP tool calls"></ul>
+      <div id="result" hidden>
+        <p id="check"></p>
+        <div id="answer"></div>
+        <h3>Sources returned by MCP for this answer</h3>
+        <ul id="sources"></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Usage</h2>
+      <dl>
+        <dt>Counted by this server</dt><dd id="server-count">loading</dd>
+        <dt>Tokens reported by the provider</dt><dd id="tokens">none: no model was called</dd>
+      </dl>
+      <p class="note">Neither figure is billing.</p>
+    </section>
+  </main>
+</body>
+</html>

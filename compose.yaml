@@ -1,0 +1,6 @@
+services:
+  evidencelens:
+    build: .
+    # Published on the host's loopback only. The app accepts only localhost Host and Origin headers.
+    ports:
+      - "127.0.0.1:3000:3000"

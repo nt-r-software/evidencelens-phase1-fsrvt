@@ -1,0 +1,29 @@
+{
+  "name": "evidencelens",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node --disable-warning=ExperimentalWarning src/server/index.ts",
+    "dev": "npm run build && npm start",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.web.json && tsc -p tsconfig.ui.json",
+    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.ts test/mcp.test.ts",
+    "test:ui": "npm run build && node --disable-warning=ExperimentalWarning --test test/ui.test.ts",
+    "screenshots": "npm run build && node --disable-warning=ExperimentalWarning scripts/screenshots.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@tensorpass/aiconnect": "0.1.29"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3"
+  }
+}

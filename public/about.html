@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EvidenceLens: how it works</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>How it works</h1>
+    <nav><a href="/">Back to the app</a></nav>
+  </header>
+  <main>
+    <section>
+      <h2>Consent</h2>
+      <p>Two human steps come before any inference. You connect this page in AI Wallet, which asks you. Then, for each question, you tick the consent box and press Ask. The box clears after every run.</p>
+      <h2>Flow</h2>
+      <ol>
+        <li>This page (AI Connect SDK) sends your question to AI Wallet.</li>
+        <li>The wallet calls your provider with your own account.</li>
+        <li>When the model asks for a tool, this page calls the local MCP server (<code>/mcp</code>): <code>search_notes</code> or <code>get_note</code>.</li>
+        <li>The result goes back through the wallet to the model, which answers.</li>
+        <li>This page checks each cited ID against the sources returned for that answer.</li>
+      </ol>
+      <p>Demo mode runs steps 3 and 5 with a fixed script. No model, wallet or provider is involved.</p>
+      <h2>What the check means</h2>
+      <p>A matched ID means the answer points to a passage that was retrieved. It does not mean the passage supports the sentence, or that either is true. Read the passage.</p>
+      <h2>Trust and privacy</h2>
+      <ul>
+        <li>Note text is untrusted data. The tools only read, so injected text cannot write or execute anything through them. It can still mislead a model.</li>
+        <li>Your provider receives the question and the retrieved notes. This server receives tool arguments, which may derive from your question, and stores only a hash of them.</li>
+        <li>The page's content security policy allows connections to this origin only. The wallet calls your provider outside the page.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Design decisions</h2>
+      <ul>
+        <li><strong>Headless SDK, own interface.</strong> The ready made chat modules would not show each passage and citation status. Alternative: <code>AiChatPanel</code> with custom tool cards.</li>
+        <li><strong>Keyword search in SQLite.</strong> Six notes need no embeddings. Alternative: FTS5 or a vector index.</li>
+        <li><strong>One meter for MCP and HTTP.</strong> Limit and idempotency are enforced on the server. There are no user accounts, so the limit is shared by this local server.</li>
+        <li><strong>Wallet only.</strong> OpenRouter sign in and free answers are not used: the first stores a key in the page, the second sends questions to third party models.</li>
+      </ul>
+      <h2>Limits</h2>
+      <p>Fictional catalog, one question per run, no conversation history, plain text answers. The wallet path has not been verified with a real account by the author of this build.</p>
+    </section>
+  </main>
+</body>
+</html>

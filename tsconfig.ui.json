@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["es2023", "dom"] },
+  "include": ["test/ui.test.ts", "test/fake-wallet.ts", "scripts/screenshots.ts"]
+}
