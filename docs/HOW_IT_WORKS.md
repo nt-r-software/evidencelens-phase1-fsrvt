@@ -1,5 +1,19 @@
 # How it works
 
+## Signals
+
+The page calls `GET /api/signals` on the local server. The server validates the filters, then reads each configured source in parallel:
+
+| Panel | Request |
+| --- | --- |
+| Metrics | Prometheus `/api/v1/query_range` (p95 latency, 5xx ratio) |
+| Logs | Loki `/loki/api/v1/query_range` (service label, plus trace ID text match) |
+| Traces | Tempo `/api/search`, or `/api/traces/{id}` with a trace ID |
+
+A metric joins the timeline at the first sample at least twice the first one of the window. Log trace IDs are read from `trace_id=` or `traceId` in the line. With a trace ID, metrics stay service wide. These signals never reach the model.
+
+## Evidence and AI
+
 ```mermaid
 sequenceDiagram
     actor Person

@@ -12,6 +12,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mob
   await page.click('#demo');
   await page.locator('#check', { hasText: 'not found' }).waitFor();
   await page.locator('#server-count', { hasText: 'of' }).waitFor();
+  await page.locator('#data-mode', { hasText: 'DEMO' }).waitFor();
   await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: true });
   await page.close();
 }

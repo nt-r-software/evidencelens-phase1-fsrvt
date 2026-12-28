@@ -1,6 +1,6 @@
 {
   "name": "evidencelens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -12,7 +12,7 @@
     "start": "node --disable-warning=ExperimentalWarning src/server/index.ts",
     "dev": "npm run build && npm start",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.web.json && tsc -p tsconfig.ui.json",
-    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.ts test/mcp.test.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.ts test/mcp.test.ts test/workbench.test.ts",
     "test:ui": "npm run build && node --disable-warning=ExperimentalWarning --test test/ui.test.ts",
     "screenshots": "npm run build && node --disable-warning=ExperimentalWarning scripts/screenshots.ts"
   },

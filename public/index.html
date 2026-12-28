@@ -3,27 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EvidenceLens 0.1</title>
+  <title>Incident Workbench</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/build/app.js"></script>
 </head>
 <body>
   <header>
-    <h1>EvidenceLens <small>0.1</small></h1>
-    <p>Check what an incident answer is based on. All data is fictional.</p>
+    <h1>Incident Workbench <small>EvidenceLens 0.2</small></h1>
+    <p id="data-mode" data-tone="wait">Checking sources…</p>
     <nav><a href="/about.html">How it works and design decisions</a></nav>
   </header>
   <main>
-    <section>
-      <h2>Your AI</h2>
-      <p id="status" role="status" data-tone="wait">Looking for AI Wallet…</p>
-      <button id="connect" type="button" disabled>Connect AI Wallet</button>
-      <button id="disconnect" type="button" class="secondary" hidden>Disconnect</button>
-      <p class="note">This page never asks for an API key. Your account stays in the wallet.</p>
+    <form id="filters" aria-label="Filters">
+      <label>Service <select id="service"></select></label>
+      <label>From (UTC) <input id="from" type="datetime-local" step="1" required></label>
+      <label>To (UTC) <input id="to" type="datetime-local" step="1" required></label>
+      <label>Trace ID <input id="trace-id" autocomplete="off" spellcheck="false" maxlength="32" placeholder="16 or 32 hex"></label>
+      <button type="submit">Apply</button>
+      <p id="filter-error" role="alert"></p>
+    </form>
+    <div class="toolbar">
+      <label>Add panel <select id="add-panel"></select></label>
+      <button id="restore" type="button" class="secondary">Restore default layout</button>
+      <span id="board-status" class="note" role="status"></span>
+    </div>
+    <div id="board">
+    <section class="panel" data-panel="timeline" aria-label="Correlated timeline">
+      <h2>Correlated timeline</h2>
+      <div class="panel-body">
+        <p class="note">Ordered by time and linked by trace ID. Order does not show cause.</p>
+        <ol id="timeline"></ol>
+      </div>
     </section>
 
-    <section>
-      <h2>Investigate</h2>
+    <section class="panel" data-panel="metrics" aria-label="Metrics (Prometheus)">
+      <h2>Metrics (Prometheus)</h2>
+      <div class="panel-body">
+        <p id="metrics-state" data-tone="wait">Loading</p>
+        <div id="metrics"></div>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="logs" aria-label="Logs (Loki)">
+      <h2>Logs (Loki)</h2>
+      <div class="panel-body">
+        <p id="logs-state" data-tone="wait">Loading</p>
+        <ul id="logs"></ul>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="traces" aria-label="Traces (Tempo)">
+      <h2>Traces (Tempo)</h2>
+      <div class="panel-body">
+        <p id="traces-state" data-tone="wait">Loading</p>
+        <ul id="traces"></ul>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="investigate" aria-label="Evidence investigation">
+      <h2>Evidence investigation</h2>
+      <div class="panel-body">
+        <p class="note">Fictional evidence catalog. It is not built from the signals shown on this board.</p>
+      
       <p class="examples">
         Examples:
         <button type="button" class="link" data-question="Why did checkout latency and errors spike?">Checkout spike</button>
@@ -44,10 +85,13 @@
       </div>
       <button id="stop" type="button" class="secondary" hidden>Stop</button>
       <p id="error" role="alert"></p>
+      </div>
     </section>
 
-    <section aria-live="polite">
-      <h2>Answer</h2>
+    <section class="panel" data-panel="answer" aria-label="Answer and sources" aria-live="polite">
+      <h2>Answer and sources</h2>
+      <div class="panel-body">
+      
       <p id="mode" class="note">Nothing run yet.</p>
       <ul id="trace" aria-label="MCP tool calls"></ul>
       <div id="result" hidden>
@@ -56,16 +100,32 @@
         <h3>Sources returned by MCP for this answer</h3>
         <ul id="sources"></ul>
       </div>
+      </div>
     </section>
 
-    <section>
+    <section class="panel" data-panel="ai" aria-label="Your AI (optional)">
+      <h2>Your AI (optional)</h2>
+      <div class="panel-body">
+      
+      <p id="status" role="status" data-tone="wait">Looking for AI Wallet…</p>
+      <button id="connect" type="button" disabled>Connect AI Wallet</button>
+      <button id="disconnect" type="button" class="secondary" hidden>Disconnect</button>
+      <p class="note">This page never asks for an API key. Your account stays in the wallet.</p>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="usage" aria-label="Usage">
       <h2>Usage</h2>
+      <div class="panel-body">
+      
       <dl>
         <dt>Counted by this server</dt><dd id="server-count">loading</dd>
         <dt>Tokens reported by the provider</dt><dd id="tokens">none: no model was called</dd>
       </dl>
       <p class="note">Neither figure is billing.</p>
+      </div>
     </section>
+    </div>
   </main>
 </body>
 </html>

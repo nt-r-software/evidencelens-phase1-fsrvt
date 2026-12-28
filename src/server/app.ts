@@ -6,6 +6,9 @@ import { join, normalize, extname, sep } from 'node:path';
 import { getNote } from './catalog.ts';
 import { handleMcp } from './mcp.ts';
 import { createMeter, type MeterOptions } from './meter.ts';
+import { parseFilters, readSignals } from './signals.ts';
+import { sourceConfig, type SourceConfig } from './sources.ts';
+import { InvalidRequest } from './tools.ts';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url));
 const MAX_BODY_BYTES = 8 * 1024;
@@ -24,6 +27,7 @@ const SECURITY_HEADERS = {
 
 export interface AppOptions extends MeterOptions {
   db: DatabaseSync;
+  sources?: SourceConfig;
 }
 
 class HttpError extends Error {
@@ -61,7 +65,7 @@ export function isLocalRequest(host: string | undefined, origin: string | undefi
   return origin === undefined || origin === `http://${host}`;
 }
 
-export function createApp({ db, ...meterOptions }: AppOptions) {
+export function createApp({ db, sources = sourceConfig({}), ...meterOptions }: AppOptions) {
   const meter = createMeter(db, meterOptions);
 
   async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -85,6 +89,15 @@ export function createApp({ db, ...meterOptions }: AppOptions) {
       return json(res, status, outcome, retry);
     }
     if (req.method !== 'GET') return json(res, 405, { error: 'method_not_allowed' });
+    if (pathname === '/api/signals') {
+      try {
+        const filters = parseFilters(new URL(req.url!, 'http://localhost').searchParams, sources);
+        return json(res, 200, await readSignals(sources, filters));
+      } catch (error) {
+        if (error instanceof InvalidRequest) return json(res, 400, { error: 'invalid_request', message: error.message });
+        throw error;
+      }
+    }
     if (pathname === '/api/meter') return json(res, 200, meter.usage());
     if (pathname.startsWith('/api/notes/')) {
       const id = pathname.slice('/api/notes/'.length);
